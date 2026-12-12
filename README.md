@@ -42,4 +42,13 @@ npm.cmd run assets:cv    # además genera el CV público: PDF en public/cv/ y vi
 
 GitHub Pages con GitHub Actions y dominio propio: `https://eduardoleon.dev` (`SITE_URL` en `site.config.mjs`). El repo se llama `eduardoleo.github.io`, y esa dirección redirige al dominio. El dominio se configura en Settings > Pages; con un workflow propio no hace falta un archivo `CNAME`. No se publica sin aprobación del propietario.
 
+## Integración continua
+
+Hay dos workflows independientes:
+
+- `ci.yml`, en cada Pull Request a `main`, **no publica nada**. Ejecuta `npm ci`, `npm audit --audit-level=high`, las pruebas de Playwright + axe (que incluyen el build) y `npm run check:links`. Además escanea los secretos de todo el historial con gitleaks (binario oficial con verificación SHA-256) y revisa las dependencias nuevas del PR.
+- `pages.yml` publica en GitHub Pages solo con un push a `main`.
+
+Los permisos son de solo lectura y no se usan secretos. Las acciones de terceros están fijadas por SHA.
+
 Todos los derechos reservados.
