@@ -1,0 +1,166 @@
+{
+  "$comment": "Catálogo del laboratorio (/demos/ y /en/demos/). Se valida en el build con validateDemos (src/scripts/demos.ts). Estados y áreas son listas cerradas. demoUrl y healthUrl quedan en null hasta que exista un servicio real, verificado y autorizado: nunca URLs ficticias. image solo puede ser una captura real ya declarada en projects.json. projectSlug enlaza con projects.json (de ahí salen el caso de estudio y el repositorio; no se duplican los textos largos). featureStatus: actual = existe hoy en la aplicación (en local); simulada = existe, pero simulada por diseño; futura = prevista, aún no implementada.",
+  "demos": [
+    {
+      "id": "bellas-boutique",
+      "slug": "bellas-boutique",
+      "projectSlug": "bellas-boutique",
+      "order": 1,
+      "name": { "es": "Bellas Boutique", "en": "Bellas Boutique" },
+      "kind": { "es": "Comercio electrónico · Proyecto académico", "en": "E-commerce · Academic project" },
+      "description": {
+        "es": "Tienda en línea completa: catálogo, carrito, inventario, pedidos, roles de administración, venta y cliente, reportes y facturas en PDF. El checkout tolera reintentos sin cobrar dos veces.",
+        "en": "A complete online store: catalog, cart, inventory, orders, admin, sales and customer roles, reports and PDF invoices. Checkout tolerates retries without charging twice."
+      },
+      "areas": ["desarrollo-web", "bases-de-datos", "analisis-reporteria"],
+      "technologies": ["React", "Vite", "Node.js", "Express", "SQLite"],
+      "features": [
+        { "status": "actual", "es": "Catálogo, carrito y checkout idempotente", "en": "Catalog, cart and idempotent checkout" },
+        { "status": "actual", "es": "Inventario y pedidos validados en el servidor", "en": "Server-validated inventory and orders" },
+        { "status": "actual", "es": "Roles de administración, venta y cliente", "en": "Admin, sales and customer roles" },
+        { "status": "actual", "es": "Reportes y facturas en PDF", "en": "Reports and PDF invoices" },
+        { "status": "simulada", "es": "Pagos simulados, sin pasarela real", "en": "Simulated payments, no real gateway" }
+      ],
+      "status": "en-desarrollo",
+      "version": null,
+      "image": null,
+      "imageAlt": null,
+      "caseStudyUrl": { "es": "/proyectos/bellas-boutique/", "en": "/en/projects/bellas-boutique/" },
+      "repositoryUrl": "https://github.com/Eduardoleo/bellas-boutique-tienda",
+      "demoUrl": null,
+      "healthUrl": null,
+      "commercialEligibility": "eligible",
+      "demoMode": "escenarios",
+      "group": false
+    },
+    {
+      "id": "soporte-patitos",
+      "slug": "soporte-patitos",
+      "projectSlug": "soporte-patitos",
+      "order": 2,
+      "name": { "es": "Soporte Patitos S.A.", "en": "Soporte Patitos S.A." },
+      "kind": { "es": "RR. HH. y nómina · Proyecto académico grupal", "en": "HR and payroll · Group academic project" },
+      "description": {
+        "es": "Sistema de personal, asistencia, planillas y evaluaciones con permisos aplicados en la API. Proyecto universitario de un equipo de tres estudiantes; mi parte fue el back end completo y la base de datos.",
+        "en": "Staff, attendance, payroll and performance review system with permissions enforced in the API. University project by a team of three students; my part was the full back end and database."
+      },
+      "areas": ["desarrollo-web", "bases-de-datos", "analisis-reporteria"],
+      "technologies": ["C#", "ASP.NET Core 10", "Entity Framework Core", "SQL Server", "React"],
+      "features": [
+        { "status": "actual", "es": "Gestión de empleados", "en": "Employee management" },
+        { "status": "actual", "es": "Asistencia, horas extra y planillas", "en": "Attendance, overtime and payroll" },
+        { "status": "actual", "es": "Evaluaciones de desempeño", "en": "Performance reviews" },
+        { "status": "actual", "es": "Roles y permisos comprobados en la API", "en": "Roles and permissions checked in the API" },
+        { "status": "actual", "es": "Exportaciones a Excel y colillas en PDF", "en": "Excel exports and PDF pay stubs" }
+      ],
+      "status": "en-desarrollo",
+      "version": null,
+      "image": "soporte-02-empleados.png",
+      "imageAlt": {
+        "es": "Captura real de Soporte Patitos: tabla de empleados ficticios con cédula, puesto, salario, departamento, fecha de ingreso y estado.",
+        "en": "Real Soporte Patitos screenshot: table of fictitious employees with ID, position, salary, department, start date and status."
+      },
+      "caseStudyUrl": { "es": "/proyectos/soporte-patitos/", "en": "/en/projects/soporte-patitos/" },
+      "repositoryUrl": "https://github.com/Eduardoleo/soporte-patitos-rrhh",
+      "demoUrl": null,
+      "healthUrl": null,
+      "commercialEligibility": "not-eligible",
+      "demoMode": "escenarios",
+      "group": true
+    },
+    {
+      "id": "aves-costa-rica",
+      "slug": "aves-costa-rica",
+      "projectSlug": "aves-costa-rica",
+      "order": 3,
+      "name": { "es": "Aves de Costa Rica", "en": "Birds of Costa Rica" },
+      "kind": { "es": "Sistema experto · Proyecto académico", "en": "Expert system · Academic project" },
+      "description": {
+        "es": "Sistema experto que identifica aves costarricenses cruzando sus características sobre una base de conocimiento en Prolog. La IA solo sugiere filtros; la base de conocimiento decide.",
+        "en": "An expert system that identifies Costa Rican birds by combining their features over a Prolog knowledge base. AI only suggests filters; the knowledge base decides."
+      },
+      "areas": ["desarrollo-web", "bases-de-datos"],
+      "technologies": ["Python", "Flask", "Prolog"],
+      "features": [
+        { "status": "actual", "es": "Motor de inferencia en SWI-Prolog", "en": "SWI-Prolog inference engine" },
+        { "status": "actual", "es": "Búsqueda por color, tamaño, hábitat y alimentación", "en": "Search by color, size, habitat and diet" },
+        { "status": "actual", "es": "Color dominante de una foto como filtro (no clasifica la imagen)", "en": "A photo's dominant color as a filter (it doesn't classify the image)" },
+        { "status": "simulada", "es": "Sugerencias de IA simuladas en el modo demo", "en": "Simulated AI suggestions in demo mode" },
+        { "status": "futura", "es": "Búsquedas con tildes (por ejemplo, «montaña»)", "en": "Searches with accents (for example, \"montaña\")" }
+      ],
+      "status": "en-desarrollo",
+      "version": null,
+      "image": null,
+      "imageAlt": null,
+      "caseStudyUrl": { "es": "/proyectos/aves-costa-rica/", "en": "/en/projects/aves-costa-rica/" },
+      "repositoryUrl": "https://github.com/Eduardoleo/aves-costa-rica-prolog",
+      "demoUrl": null,
+      "healthUrl": null,
+      "commercialEligibility": "restricted",
+      "demoMode": "sin-estado",
+      "group": false
+    },
+    {
+      "id": "bi-lab",
+      "slug": "bi-lab",
+      "projectSlug": null,
+      "order": 4,
+      "name": { "es": "Business Intelligence Lab", "en": "Business Intelligence Lab" },
+      "kind": { "es": "Análisis de datos · Proyecto propio planificado", "en": "Data analysis · Planned personal project" },
+      "description": {
+        "es": "Laboratorio de análisis planificado: indicadores, filtros y gráficos sobre datos sintéticos de ventas, inventario y finanzas, procesados en el navegador. Todavía no existe código publicado.",
+        "en": "A planned analytics lab: KPIs, filters and charts over synthetic sales, inventory and finance data, processed in the browser. No code has been published yet."
+      },
+      "areas": ["analisis-reporteria", "bases-de-datos"],
+      "technologies": ["DuckDB-WASM", "SQL", "Python", "PostgreSQL"],
+      "features": [
+        { "status": "futura", "es": "Indicadores y filtros sobre datos sintéticos", "en": "KPIs and filters over synthetic data" },
+        { "status": "futura", "es": "Gráficos accesibles", "en": "Accessible charts" },
+        { "status": "futura", "es": "Editor SQL de solo lectura", "en": "Read-only SQL editor" },
+        { "status": "futura", "es": "Exportación a CSV y Excel", "en": "CSV and Excel export" }
+      ],
+      "status": "proximamente",
+      "version": null,
+      "image": null,
+      "imageAlt": null,
+      "caseStudyUrl": null,
+      "repositoryUrl": null,
+      "demoUrl": null,
+      "healthUrl": null,
+      "commercialEligibility": "eligible",
+      "demoMode": "navegador",
+      "group": false
+    },
+    {
+      "id": "dataflow-studio",
+      "slug": "dataflow-studio",
+      "projectSlug": null,
+      "order": 5,
+      "name": { "es": "DataFlow Studio", "en": "DataFlow Studio" },
+      "kind": { "es": "Automatización de datos · Proyecto propio planificado", "en": "Data automation · Planned personal project" },
+      "description": {
+        "es": "Herramienta planificada para validar, limpiar, comparar y conciliar archivos CSV y Excel sin que salgan del navegador, con flujos ETL programados en una versión posterior. Todavía no existe código publicado.",
+        "en": "A planned tool to validate, clean, compare and reconcile CSV and Excel files without them leaving the browser, with scheduled ETL flows in a later version. No code has been published yet."
+      },
+      "areas": ["automatizacion", "analisis-reporteria"],
+      "technologies": ["JavaScript", "Web Workers", "Python", "Pandas"],
+      "features": [
+        { "status": "futura", "es": "Validación y limpieza de CSV y Excel en el navegador", "en": "In-browser CSV and Excel validation and cleanup" },
+        { "status": "futura", "es": "Comparación y conciliación de archivos", "en": "File comparison and reconciliation" },
+        { "status": "futura", "es": "Exportación del resultado", "en": "Result export" },
+        { "status": "futura", "es": "Flujos ETL programados", "en": "Scheduled ETL flows" }
+      ],
+      "status": "proximamente",
+      "version": null,
+      "image": null,
+      "imageAlt": null,
+      "caseStudyUrl": null,
+      "repositoryUrl": null,
+      "demoUrl": null,
+      "healthUrl": null,
+      "commercialEligibility": "eligible",
+      "demoMode": "navegador",
+      "group": false
+    }
+  ]
+}
