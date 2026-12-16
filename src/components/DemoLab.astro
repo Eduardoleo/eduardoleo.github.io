@@ -28,11 +28,12 @@ const quoteHref = paths[lang].quote;
 const contactHref = `${paths[lang].home}#contacto`;
 ---
 <section class="lab-hero" aria-labelledby="lab-t">
+  <div class="lab-aurora" aria-hidden="true"></div>
   <div class="wrap">
     <div class="lab-hero-grid">
       <div class="lab-hero-copy">
-        <p class="hero-kicker">{l.kicker}</p>
-        <h1 id="lab-t">{l.title}</h1>
+        <p class="hero-kicker lab-kicker"><span class="lab-pulse" aria-hidden="true"></span>{l.kicker}</p>
+        <h1 id="lab-t" class="lab-title">{l.title}</h1>
         <p class="lab-tagline">{l.heading}</p>
         <p class="lead">{l.lead}</p>
         <p class="lab-notice">
@@ -196,7 +197,7 @@ const contactHref = `${paths[lang].home}#contacto`;
                       </a>
                     )}
                     {a.requestSimilar && (
-                      <a class="lab-link" href={quoteHref}>{l.requestSimilar}<span class="sr-only">: {d.name[lang]}</span></a>
+                      <a class="lab-link" href={quoteHref}>{l.requestSimilar}<span class="sr-only">: {d.name[lang]}</span><span class="arrow" aria-hidden="true">→</span></a>
                     )}
                   </div>
                 </div>
@@ -226,10 +227,11 @@ const contactHref = `${paths[lang].home}#contacto`;
       ))}
     </ol>
     <div class="case-cta lab-cta">
+      <div class="lab-aurora" aria-hidden="true"></div>
       <h2>{l.ctaTitle}</h2>
       <p>{l.ctaBody}</p>
       <p class="case-links">
-        <a class="button" href={quoteHref}>{l.ctaQuote}</a>
+        <a class="button" href={quoteHref}>{l.ctaQuote}<span class="arrow" aria-hidden="true">→</span></a>
         <a class="button ghost" href={contactHref}>{l.ctaContact}</a>
       </p>
     </div>
@@ -280,6 +282,21 @@ const contactHref = `${paths[lang].home}#contacto`;
         count.append(s);
       }
       count.dataset.n = String(n);
+      // Microinteracción al filtrar: entrada escalonada de las tarjetas visibles y pulso del contador.
+      // Solo es visual (la animación vive en CSS bajo prefers-reduced-motion: no-preference).
+      if (announce) {
+        let i = 0;
+        for (const li of items) {
+          if (li.hidden) continue;
+          li.classList.remove('lab-enter');
+          void li.offsetWidth;
+          li.style.animationDelay = `${Math.min(i++, 6) * 50}ms`;
+          li.classList.add('lab-enter');
+        }
+        count.classList.remove('lab-count-pop');
+        void count.offsetWidth;
+        count.classList.add('lab-count-pop');
+      }
       const filtered = state.area !== 'todas' || state.estado !== 'todos';
       if (empty) empty.hidden = n !== 0;
       if (emptyText) emptyText.textContent = state.estado === 'disponible' ? root.dataset.emptyAvailable! : root.dataset.empty!;

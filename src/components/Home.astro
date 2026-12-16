@@ -140,12 +140,13 @@ const quoteHref = (line: string, pkg: string) => `${paths[lang].quote}?linea=${l
       ))}
     </ul>
     <div class="lab-teaser">
+      <div class="lab-aurora" aria-hidden="true"></div>
       <div>
         <p class="line-tag">{t.nav.lab}</p>
         <h3>{t.labTeaserTitle}</h3>
         <p>{t.labTeaserBody}</p>
       </div>
-      <a class="button" href={paths[lang].demos}>{t.labTeaserCta}</a>
+      <a class="button" href={paths[lang].demos}>{t.labTeaserCta}<span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
