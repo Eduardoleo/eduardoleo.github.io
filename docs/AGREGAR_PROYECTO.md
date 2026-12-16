@@ -33,3 +33,20 @@ Todo el contenido de los proyectos vive en `src/data/projects.json`. No hace fal
    npm.cmd test          # Playwright + axe: comprueba automáticamente cada caso nuevo
    ```
 5. **Actualiza el CV público** si el proyecto debe aparecer en él (`npm.cmd run assets:cv`; los PDF se copian a `public/cv/` y la vista previa PNG queda en `.local/cv/`; revisa el PNG antes de hacer commit).
+
+## Laboratorio (`src/data/demos.json`)
+
+El laboratorio (`/demos/` y `/en/demos/`) lee **solo** `src/data/demos.json`. `validateDemos` (`src/scripts/demos.ts`) lo valida en el build: si algo no cumple, la compilación se detiene.
+
+- **`status`**, lista cerrada: `disponible`, `en-desarrollo`, `proximamente`, `mantenimiento`, `no-disponible`, `desconocido`. (`comprobando` es solo un estado de la interfaz.)
+- **`areas`**: una o varias de `desarrollo-web`, `bases-de-datos`, `analisis-reporteria` y `automatizacion`.
+- **`features`**: `{ "status": "actual" | "simulada" | "futura", "es", "en" }`. Se marca `actual` solo lo que existe hoy en la aplicación.
+- **`projectSlug`**: enlaza con `projects.json`. De ahí deben coincidir `caseStudyUrl` y `repositoryUrl`. Un proyecto sin caso ni repositorio lleva `null` en ambos (nunca enlaces inventados).
+- **`image`**: solo una captura **real** ya declarada en `screenshots` del proyecto, con `imageAlt` ES/EN. Si no la hay, va `null` y la tarjeta muestra un esquema con el aviso "Sin captura publicada todavía".
+- **`demoUrl` / `healthUrl`**: siguen en `null` hasta que exista un servicio real, verificado y autorizado.
+  - `demoUrl` exige `status: "disponible"`, y al revés.
+  - `healthUrl` exige una `demoUrl` del mismo origen.
+  - Al activar la primera `healthUrl`, se añade su origen a `connect-src` en `astro.config.mjs` en el mismo cambio.
+  - La comprobación solo ocurre cuando el visitante pulsa "Comprobar estado".
+- **`commercialEligibility`**: `eligible` muestra "Solicitar una solución similar" (enlace informativo a la calculadora). Los proyectos grupales (`group: true`) no pueden ser `eligible`.
+- **Pruebas:** `tests/demos.spec.ts` calcula las cifras esperadas desde el JSON.

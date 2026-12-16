@@ -63,7 +63,7 @@ const personLd = {
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6f9" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1626" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161a26" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -81,6 +81,7 @@ const personLd = {
     <meta property="og:locale:alternate" content={ui[other].ogLocale} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
+    <slot name="head" />
     <script is:inline src="/theme-init.js"></script>
   </head>
   <body>
@@ -98,6 +99,7 @@ const personLd = {
               <li><a href={`${home}#servicios`}>{t.nav.services}</a></li>
               <li><a href={paths[lang].quote} aria-current={Astro.url.pathname === paths[lang].quote ? 'page' : undefined}>{t.nav.quote}</a></li>
               <li><a href={`${home}#proyectos`}>{t.nav.projects}</a></li>
+              <li><a href={paths[lang].demos} aria-current={Astro.url.pathname === paths[lang].demos ? 'page' : undefined}>{t.nav.lab}</a></li>
               <li><a href={`${home}#experiencia`}>{t.nav.experience}</a></li>
               <li><a href={`${home}#sobre-mi`}>{t.nav.about}</a></li>
               <li><a href={`${home}#contacto`}>{t.nav.contact}</a></li>

@@ -1,0 +1,32 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import DemoLab from '../../components/DemoLab.astro';
+import catalog from '../../data/demos.json';
+import { ui, paths } from '../../i18n/ui';
+const lang = 'es';
+const t = ui[lang];
+const site = Astro.site!;
+// Datos estructurados: la página es una colección; cada elemento enlaza a su caso de estudio o a su tarjeta.
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: t.lab.title,
+  description: t.lab.description,
+  url: new URL(paths[lang].demos, site).href,
+  inLanguage: t.htmlLang,
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: catalog.demos.length,
+    itemListElement: [...catalog.demos].sort((a, b) => a.order - b.order).map((d, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: d.name[lang],
+      url: new URL(d.caseStudyUrl ? d.caseStudyUrl[lang] : `${paths[lang].demos}#app-${d.slug}`, site).href,
+    })),
+  },
+};
+---
+<Layout lang={lang} title={t.lab.title} description={t.lab.description} alternate="/en/demos/">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(itemList)} />
+  <DemoLab lang={lang} />
+</Layout>

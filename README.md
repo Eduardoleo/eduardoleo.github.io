@@ -23,9 +23,10 @@ npm.cmd run assets:cv    # además genera el CV público: PDF en public/cv/ y vi
 |---|---|
 | `src/data/profile.json` | Perfil, servicios, experiencia, formación, cursos, certificaciones (vacía) y contacto |
 | `src/data/projects.json` | Proyectos y casos de estudio. Ver [docs/AGREGAR_PROYECTO.md](docs/AGREGAR_PROYECTO.md) |
+| `src/data/demos.json` | Catálogo del laboratorio (`/demos/`, `/en/demos/`): estados y áreas de listas cerradas, validado en el build. Ver [docs/AGREGAR_PROYECTO.md](docs/AGREGAR_PROYECTO.md#laboratorio-srcdatademosjson) |
 | `src/i18n/ui.ts` | Textos de la interfaz en ES y EN, y rutas |
 | `src/components/` | Portada, diagrama del hero y plantilla de caso de estudio |
-| `src/pages/` | `/`, `/en/`, `/proyectos/<slug>/`, `/en/projects/<slug>/`, privacidad y 404 |
+| `src/pages/` | `/`, `/en/`, `/proyectos/<slug>/`, `/en/projects/<slug>/`, `/demos/`, `/en/demos/`, cotizar, privacidad y 404 |
 | `public/` | `security.txt`, `robots.txt`, iconos, imágenes OG y `theme-init.js` |
 | `tests/` | Pruebas de extremo a extremo y de accesibilidad |
 

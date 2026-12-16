@@ -8,6 +8,7 @@ const cases = projects.projects.filter((p) => p.case).map((p) => p.slug);
 const pages = [
   '/', '/en/', '/privacidad/', '/en/privacy/', '/404.html',
   '/cotizar/', '/en/quote/', '/cotizar/?linea=b&paquete=b-tienda', '/en/quote/?linea=a&paquete=a-sistema',
+  '/demos/', '/en/demos/', '/demos/?area=automatizacion', '/demos/?estado=disponible',
   ...cases.flatMap((s) => [`/proyectos/${s}/`, `/en/projects/${s}/`]),
 ];
 
