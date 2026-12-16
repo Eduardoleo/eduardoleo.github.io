@@ -2,6 +2,7 @@
 import { Picture, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { ui, paths, type Lang } from '../i18n/ui';
+import catalog from '../data/demos.json';
 
 interface Props { lang: Lang; project: any }
 const { lang, project } = Astro.props;
@@ -9,6 +10,8 @@ const t = ui[lang];
 const c = project[lang];
 const s = t.caseSections;
 const home = paths[lang].home;
+// Tarjeta del laboratorio que corresponde a este caso (si existe).
+const inLab = catalog.demos.find((d) => d.projectSlug === project.slug);
 const short = { es: { finding: 'Hallazgo', security: 'Caso de seguridad' }, en: { finding: 'Finding', security: 'Security case' } }[lang];
 
 // Medios del caso: archivos en src/assets/proyectos/<slug>/, declarados en projects.json.
@@ -149,6 +152,7 @@ const sections: [string, string][] = [
         <p class="case-links">
           <a class="button" href={`${home}#contacto`}>{t.nav.contact}</a>
           {project.repo && <a class="button ghost" href={project.repo} rel="noopener">{t.viewCode}</a>}
+          {inLab && <a class="button ghost" href={`${paths[lang].demos}#app-${inLab.slug}`}>{t.viewInLab}</a>}
         </p>
       </div>
     </div>

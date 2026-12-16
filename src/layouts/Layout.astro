@@ -81,6 +81,7 @@ const personLd = {
     <meta property="og:locale:alternate" content={ui[other].ogLocale} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
+    <slot name="head" />
     <script is:inline src="/theme-init.js"></script>
   </head>
   <body>
@@ -98,6 +99,7 @@ const personLd = {
               <li><a href={`${home}#servicios`}>{t.nav.services}</a></li>
               <li><a href={paths[lang].quote} aria-current={Astro.url.pathname === paths[lang].quote ? 'page' : undefined}>{t.nav.quote}</a></li>
               <li><a href={`${home}#proyectos`}>{t.nav.projects}</a></li>
+              <li><a href={paths[lang].demos} aria-current={Astro.url.pathname === paths[lang].demos ? 'page' : undefined}>{t.nav.lab}</a></li>
               <li><a href={`${home}#experiencia`}>{t.nav.experience}</a></li>
               <li><a href={`${home}#sobre-mi`}>{t.nav.about}</a></li>
               <li><a href={`${home}#contacto`}>{t.nav.contact}</a></li>

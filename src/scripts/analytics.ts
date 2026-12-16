@@ -45,5 +45,16 @@ export const trackQuotePackage = (paquete: string) => track('cotizar_paquete', {
 /** Envío correcto del formulario de contacto (sin ningún dato del formulario). */
 export const trackContactSent = () => track('contacto_enviado', { idioma: pageLang() });
 
-/** Botón "Probar demo" de un proyecto (Prompt 4). proyecto = slug, p. ej. "bellas-boutique". */
+/** Botón "Probar demo" de un proyecto (Prompt 4). proyecto = slug, p. ej. "bellas-boutique".
+ *  Solo se llama desde un enlace real a una demo disponible: nunca se genera para demos inexistentes. */
 export const trackDemo = (proyecto: string) => track('demo_click', { idioma: pageLang(), proyecto });
+
+// Laboratorio de soluciones (/demos/, Prompt 4.2). Solo identificadores del catálogo, nunca datos de la persona.
+/** Visita al laboratorio (una vez por carga de página). */
+export const trackLabVisit = () => track('lab_visita', { idioma: pageLang() });
+/** La persona eligió un filtro. tipo: 'area' | 'estado'; valor: identificador del catálogo (p. ej. "bases-de-datos"). */
+export const trackLabFilter = (tipo: 'area' | 'estado', valor: string) => track('lab_filtro', { idioma: pageLang(), tipo, valor });
+/** Apertura del caso de estudio desde una tarjeta del laboratorio. */
+export const trackLabCase = (proyecto: string) => track('lab_caso', { idioma: pageLang(), proyecto });
+/** Apertura del repositorio público desde una tarjeta del laboratorio. */
+export const trackLabRepo = (proyecto: string) => track('lab_repo', { idioma: pageLang(), proyecto });

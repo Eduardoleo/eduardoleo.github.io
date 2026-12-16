@@ -1,0 +1,343 @@
+---
+// Laboratorio de soluciones: /demos/ (ES) y /en/demos/ (EN).
+// Fuente única: src/data/demos.json, validada aquí en el build (un dato inválido detiene la compilación).
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import catalog from '../data/demos.json';
+import projectsData from '../data/projects.json';
+import { ui, paths, type Lang } from '../i18n/ui';
+import { AREAS, FILTER_STATUSES, validateDemos, demoActions, labStats, countMatches, type Demo } from '../scripts/demos';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const l = t.lab;
+
+const errors = validateDemos(catalog, projectsData.projects as any);
+if (errors.length) throw new Error(`demos.json no es válido:\n- ${errors.join('\n- ')}`);
+
+const demos = ([...catalog.demos] as Demo[]).sort((a, b) => a.order - b.order);
+const stats = labStats(demos);
+
+// Capturas reales: solo las declaradas en projects.json (lo exige validateDemos).
+const assets = import.meta.glob<{ default: ImageMetadata }>('../assets/proyectos/*/*.{png,jpg,jpeg,webp,avif}', { eager: true });
+const imageOf = (d: Demo) => (d.image && d.projectSlug ? assets[`../assets/proyectos/${d.projectSlug}/${d.image}`]?.default : undefined);
+const initials = (name: string) => name.split(/\s+/).filter((w) => /^[A-ZÁÉÍÓÚ]/.test(w)).slice(0, 2).map((w) => w[0]).join('');
+const fmt = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
+const quoteHref = paths[lang].quote;
+const contactHref = `${paths[lang].home}#contacto`;
+---
+<section class="lab-hero" aria-labelledby="lab-t">
+  <div class="wrap">
+    <div class="lab-hero-grid">
+      <div class="lab-hero-copy">
+        <p class="hero-kicker">{l.kicker}</p>
+        <h1 id="lab-t">{l.title}</h1>
+        <p class="lab-tagline">{l.heading}</p>
+        <p class="lead">{l.lead}</p>
+        <p class="lab-notice">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3 3 19.5h18L12 3Z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 10v4.5M12 17.2v.1"/></svg>
+          {l.notice}
+        </p>
+      </div>
+      <dl class="lab-stats" aria-label={l.statsLabel}>
+        <div class="lab-stat lab-stat-main"><dt>{l.stats.total}</dt><dd>{stats.total}</dd></div>
+        <div class="lab-stat"><dt>{l.stats.inDevelopment}</dt><dd>{stats.inDevelopment}</dd></div>
+        <div class="lab-stat"><dt>{l.stats.comingSoon}</dt><dd>{stats.comingSoon}</dd></div>
+        <div class="lab-stat"><dt>{l.stats.areas}</dt><dd>{stats.areas}</dd></div>
+        <div class="lab-stat"><dt>{l.stats.technologies}</dt><dd>{stats.technologies}</dd></div>
+      </dl>
+    </div>
+    <div class="lab-compare" role="group" aria-labelledby="lab-compare-t">
+      <h2 id="lab-compare-t" class="lab-compare-title">{l.compareTitle}</h2>
+      <div class="lab-compare-item">
+        <h3><span class="lab-dot lab-dot-demo" aria-hidden="true"></span>{l.compareDemo}</h3>
+        <p>{l.compareDemoBody}</p>
+      </div>
+      <div class="lab-compare-item">
+        <h3><span class="lab-dot lab-dot-prod" aria-hidden="true"></span>{l.compareProd}</h3>
+        <p>{l.compareProdBody}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block lab-catalog" id="catalogo" aria-labelledby="catalogo-t">
+  <div class="wrap">
+    <div class="lab-catalog-head">
+      <h2 id="catalogo-t">{l.catalogTitle}</h2>
+      <p class="lab-noscript">{l.noscript}</p>
+    </div>
+
+    <div
+      class="lab-filters"
+      data-lab-filters
+      data-one={l.results.one}
+      data-other={l.results.other}
+      data-of={l.results.of}
+      data-total={demos.length}
+      data-empty={l.empty}
+      data-empty-available={l.emptyAvailable}
+    >
+      <p class="sr-only" id="lab-filters-t">{l.filtersLabel}</p>
+      <div class="lab-filter-row">
+        <span class="lab-filter-label" id="lab-area-t">{l.areaLabel}</span>
+        <div class="lab-chips" role="group" aria-labelledby="lab-filters-t lab-area-t">
+          <button type="button" class="lab-chip" data-filter="area" data-value="todas" aria-pressed="true">
+            {l.all}<span class="lab-chip-n" aria-hidden="true">{demos.length}</span>
+          </button>
+          {AREAS.map((a) => (
+            <button type="button" class="lab-chip" data-filter="area" data-value={a} aria-pressed="false">
+              {l.areas[a]}<span class="lab-chip-n" aria-hidden="true">{countMatches(demos, a, 'todos')}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="lab-filter-row">
+        <span class="lab-filter-label" id="lab-status-t">{l.statusLabel}</span>
+        <div class="lab-chips" role="group" aria-labelledby="lab-filters-t lab-status-t">
+          <button type="button" class="lab-chip" data-filter="estado" data-value="todos" aria-pressed="true">
+            {l.allStatuses}<span class="lab-chip-n" aria-hidden="true">{demos.length}</span>
+          </button>
+          {FILTER_STATUSES.map((s) => (
+            <button type="button" class="lab-chip" data-filter="estado" data-value={s} aria-pressed="false">
+              <span class="lab-dot" data-status={s} aria-hidden="true"></span>{l.statuses[s]}<span class="lab-chip-n" aria-hidden="true">{countMatches(demos, 'todas', s)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="lab-resultbar">
+        <p class="lab-count" role="status" data-lab-count>{fmt(l.results.other, { n: demos.length })} <span class="muted">{fmt(l.results.of, { total: demos.length })}</span></p>
+        <button type="button" class="lab-reset" data-lab-reset hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>
+          {l.reset}
+        </button>
+      </div>
+    </div>
+
+    <div class="lab-empty" data-lab-empty hidden>
+      <p data-lab-empty-text>{l.empty}</p>
+      <button type="button" class="button ghost" data-lab-reset>{l.reset}</button>
+    </div>
+
+    <ul class="lab-grid" data-lab-grid>
+      {demos.map((d) => {
+        const a = demoActions(d);
+        const img = imageOf(d);
+        const planned = d.status === 'proximamente';
+        return (
+          <li class="lab-item" data-areas={d.areas.join(' ')} data-status={d.status} id={`app-${d.slug}`}>
+            <article class="lab-card" aria-labelledby={`app-${d.slug}-t`} data-demo-id={d.id}>
+              <div class="lab-visual" data-planned={planned ? 'true' : undefined}>
+                {img ? (
+                  <Picture src={img} alt={d.imageAlt![lang]} width={760} formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" decoding="async" />
+                ) : (
+                  <div class="lab-schematic">
+                    <span class="lab-monogram" aria-hidden="true">{initials(d.name[lang])}</span>
+                    <p class="lab-noimage">{l.noImage}</p>
+                  </div>
+                )}
+                <p class="lab-status" data-status={d.status}><span class="lab-dot" data-status={d.status} aria-hidden="true"></span>{l.statuses[d.status]}</p>
+              </div>
+              <div class="lab-card-body">
+                <p class="lab-kind">{d.kind[lang]}</p>
+                <h3 id={`app-${d.slug}-t`}>{d.name[lang]}</h3>
+                <p class="lab-desc">{d.description[lang]}</p>
+                {d.group && <p class="lab-group">{l.groupNote}</p>}
+
+                <h4 class="lab-subtitle">{l.featuresTitle}</h4>
+                <ul class="lab-features">
+                  {d.features.map((f) => (
+                    <li data-feature={f.status}>
+                      <span class="lab-feature-tag" data-feature={f.status}>{l.featureStatus[f.status]}</span>
+                      <span>{f[lang]}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div class="lab-meta">
+                  <div>
+                    <h4 class="lab-subtitle">{l.areasTitle}</h4>
+                    <ul class="lab-area-tags">{d.areas.map((ar) => <li>{l.areas[ar]}</li>)}</ul>
+                  </div>
+                  <div>
+                    <h4 class="lab-subtitle">{planned ? l.techPlannedTitle : l.techTitle}</h4>
+                    <ul class="tags lab-tech">{d.technologies.map((s) => <li>{s}</li>)}</ul>
+                  </div>
+                </div>
+
+                <p class="lab-mode">{l.modes[d.demoMode]}</p>
+
+                <div class="lab-actions">
+                  {a.tryDemo ? (
+                    <a class="button" href={d.demoUrl!} rel="noopener noreferrer" target="_blank" data-track-demo={d.id}>
+                      {l.tryDemo}<span class="sr-only">: {d.name[lang]} {t.newTab}</span>
+                    </a>
+                  ) : (
+                    <p class="lab-demo-off" data-demo-off>
+                      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                      {planned ? l.demoSoon : l.demoOff}
+                    </p>
+                  )}
+                  {a.checkHealth && (
+                    <div class="lab-health">
+                      <button type="button" class="button ghost" data-health-url={d.healthUrl!}>{l.checkHealth}</button>
+                      <p class="lab-health-msg" role="status" data-health-msg></p>
+                    </div>
+                  )}
+                  <div class="lab-links">
+                    {a.caseStudy && (
+                      <a class="button ghost" href={d.caseStudyUrl![lang]} data-track-case={d.id}>{l.readCase}<span class="sr-only">: {d.name[lang]}</span></a>
+                    )}
+                    {a.repository && (
+                      <a class="lab-link" href={d.repositoryUrl!} rel="noopener noreferrer" target="_blank" data-track-repo={d.id}>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.3-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg>
+                        {l.viewCode}<span class="sr-only">: {d.name[lang]} {t.newTab}</span>
+                      </a>
+                    )}
+                    {a.requestSimilar && (
+                      <a class="lab-link" href={quoteHref}>{l.requestSimilar}<span class="sr-only">: {d.name[lang]}</span></a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </article>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<section class="block lab-how" id="como-funcionan" aria-labelledby="como-funcionan-t">
+  <div class="wrap">
+    <div class="block-head">
+      <h2 id="como-funcionan-t">{l.howTitle}</h2>
+      <p>{l.howLead}</p>
+    </div>
+    <ol class="lab-steps">
+      {l.how.map((h, i) => (
+        <li class="lab-step">
+          <span class="lab-step-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{h.title}</h3>
+          <p>{h.body}</p>
+          <span class="lab-planned">{l.howPlanned}</span>
+        </li>
+      ))}
+    </ol>
+    <div class="case-cta lab-cta">
+      <h2>{l.ctaTitle}</h2>
+      <p>{l.ctaBody}</p>
+      <p class="case-links">
+        <a class="button" href={quoteHref}>{l.ctaQuote}</a>
+        <a class="button ghost" href={contactHref}>{l.ctaContact}</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { trackDemo, trackLabVisit, trackLabFilter, trackLabCase, trackLabRepo } from '../scripts/analytics';
+
+  const AREA_VALUES = ['todas', 'desarrollo-web', 'bases-de-datos', 'analisis-reporteria', 'automatizacion'];
+  const STATUS_VALUES = ['todos', 'disponible', 'en-desarrollo', 'proximamente'];
+
+  const root = document.querySelector<HTMLElement>('[data-lab-filters]');
+  const items = [...document.querySelectorAll<HTMLLIElement>('[data-lab-grid] > li')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.lab-chip')];
+  const count = document.querySelector<HTMLElement>('[data-lab-count]');
+  const empty = document.querySelector<HTMLElement>('[data-lab-empty]');
+  const emptyText = document.querySelector<HTMLElement>('[data-lab-empty-text]');
+  const resets = [...document.querySelectorAll<HTMLButtonElement>('[data-lab-reset]')];
+  const fmt = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
+
+  if (root && count) {
+    document.documentElement.classList.add('lab-js');
+    const total = Number(root.dataset.total);
+    const params = new URLSearchParams(location.search);
+    const state = {
+      area: AREA_VALUES.includes(params.get('area') ?? '') ? params.get('area')! : 'todas',
+      estado: STATUS_VALUES.includes(params.get('estado') ?? '') ? params.get('estado')! : 'todos',
+    };
+
+    const render = (announce: boolean) => {
+      let n = 0;
+      for (const li of items) {
+        const okArea = state.area === 'todas' || (li.dataset.areas ?? '').split(' ').includes(state.area);
+        const okStatus = state.estado === 'todos' || li.dataset.status === state.estado;
+        li.hidden = !(okArea && okStatus);
+        if (!li.hidden) n++;
+      }
+      for (const c of chips) c.setAttribute('aria-pressed', String(state[c.dataset.filter as 'area' | 'estado'] === c.dataset.value));
+      const label = fmt(n === 1 ? root.dataset.one! : root.dataset.other!, { n });
+      const of = fmt(root.dataset.of!, { total });
+      if (announce || count.dataset.n !== String(n)) {
+        count.innerHTML = '';
+        count.append(label + ' ');
+        const s = document.createElement('span');
+        s.className = 'muted';
+        s.textContent = of;
+        count.append(s);
+      }
+      count.dataset.n = String(n);
+      const filtered = state.area !== 'todas' || state.estado !== 'todos';
+      if (empty) empty.hidden = n !== 0;
+      if (emptyText) emptyText.textContent = state.estado === 'disponible' ? root.dataset.emptyAvailable! : root.dataset.empty!;
+      for (const r of resets) if (r.closest('.lab-resultbar')) r.hidden = !filtered;
+      const url = new URL(location.href);
+      state.area === 'todas' ? url.searchParams.delete('area') : url.searchParams.set('area', state.area);
+      state.estado === 'todos' ? url.searchParams.delete('estado') : url.searchParams.set('estado', state.estado);
+      if (url.href !== location.href) history.replaceState(null, '', url);
+    };
+
+    for (const c of chips) {
+      c.addEventListener('click', () => {
+        const key = c.dataset.filter as 'area' | 'estado';
+        if (state[key] === c.dataset.value) return;
+        state[key] = c.dataset.value!;
+        render(true);
+        trackLabFilter(key, state[key]);
+      });
+    }
+    for (const r of resets) {
+      r.addEventListener('click', () => {
+        state.area = 'todas';
+        state.estado = 'todos';
+        render(true);
+        chips.find((c) => c.dataset.filter === 'area' && c.dataset.value === 'todas')?.focus();
+      });
+    }
+    render(false);
+    trackLabVisit();
+  }
+
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-track-case]')) a.addEventListener('click', () => trackLabCase(a.dataset.trackCase!));
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-track-repo]')) a.addEventListener('click', () => trackLabRepo(a.dataset.trackRepo!));
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-track-demo]')) a.addEventListener('click', () => trackDemo(a.dataset.trackDemo!));
+
+  // Comprobación de disponibilidad SOLO bajo demanda (nunca al cargar, para no despertar servicios).
+  // Hoy ningún dato tiene healthUrl: estos botones no se renderizan y no hay peticiones.
+  // Cuando exista una URL real, su origen debe añadirse a connect-src de la CSP en el mismo cambio.
+  const health = document.documentElement.lang.startsWith('en')
+    ? { checking: 'Checking availability…', ok: 'Live: you can go in.', waking: 'It may take up to a minute to wake up. Try again in a few seconds.', unknown: "Status unknown: it couldn't be checked right now." }
+    : { checking: 'Comprobando disponibilidad…', ok: 'Activa: puedes entrar.', waking: 'Puede tardar hasta un minuto en despertar. Inténtalo de nuevo en unos segundos.', unknown: 'Estado desconocido: no se pudo comprobar ahora.' };
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-health-url]')) {
+    b.addEventListener('click', async () => {
+      const msg = b.parentElement?.querySelector<HTMLElement>('[data-health-msg]');
+      if (!msg || b.disabled) return;
+      b.disabled = true;
+      msg.textContent = health.checking;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const res = await fetch(b.dataset.healthUrl!, { cache: 'no-store', credentials: 'omit', mode: 'cors', signal: ctrl.signal });
+        msg.textContent = res.ok ? health.ok : res.status === 503 ? health.waking : health.unknown;
+      } catch (e) {
+        msg.textContent = (e as Error).name === 'AbortError' ? health.waking : health.unknown;
+      } finally {
+        clearTimeout(timer);
+        b.disabled = false;
+      }
+    });
+  }
+</script>
